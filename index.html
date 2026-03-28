@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Paper Scissors</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: linear-gradient(135deg, #5a3e2b, #2c1b12);
+  color: #f5f5dc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Screens */
+.screen {
+  display: none;
+  text-align: center;
+}
+
+.active {
+  display: block;
+}
+
+h1 {
+  margin-bottom: 20px;
+}
+
+/* Buttons */
+button {
+  padding: 12px 20px;
+  margin: 10px;
+  border: none;
+  border-radius: 25px;
+  background: #d2b48c;
+  color: black;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.1);
+  background: #c19a6b;
+}
+
+/* Game */
+.choices button {
+  font-size: 18px;
+}
+
+/* Result */
+.result {
+  margin-top: 20px;
+  font-size: 18px;
+}
+
+/* Scoreboard box */
+.scoreboard {
+  background: rgba(255,255,255,0.1);
+  padding: 20px;
+  border-radius: 15px;
+  display: inline-block;
+}
+
+.score {
+  font-size: 20px;
+  margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <h1>🎮 Rock Paper Scissors</h1>
+  <p>Welcome Vandana 👋</p>
+  <button onclick="showScreen('game')">Start Game</button>
+  <button onclick="showScreen('score')">View Score</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <h1>Play 🎯</h1>
+
+  <div class="choices">
+    <button onclick="play('rock')">🪨 Rock</button>
+    <button onclick="play('paper')">📄 Paper</button>
+    <button onclick="play('scissors')">✂️ Scissors</button>
+  </div>
+
+  <div class="result" id="result">Choose your move</div>
+
+  <button onclick="showScreen('score')">View Score</button>
+  <button onclick="showScreen('home')">Home</button>
+</div>
+
+<!-- SCOREBOARD -->
+<div id="score" class="screen">
+  <h1>🏆 Scoreboard</h1>
+
+  <div class="scoreboard">
+    <div class="score">👩 You: <span id="userScore">0</span></div>
+    <div class="score">🤖 Computer: <span id="compScore">0</span></div>
+  </div>
+
+  <button onclick="resetScore()">Reset Score</button>
+  <button onclick="showScreen('home')">Home</button>
+</div>
+
+<script>
+let userScore = localStorage.getItem("userScore") || 0;
+let compScore = localStorage.getItem("compScore") || 0;
+
+/* Navigation */
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  updateScore();
+}
+
+/* Game Logic */
+function play(userChoice) {
+  const choices = ["rock","paper","scissors"];
+  const compChoice = choices[Math.floor(Math.random()*3)];
+
+  let result = "";
+
+  if (userChoice === compChoice) {
+    result = "Draw 🤝";
+  } else if (
+    (userChoice === "rock" && compChoice === "scissors") ||
+    (userChoice === "paper" && compChoice === "rock") ||
+    (userChoice === "scissors" && compChoice === "paper")
+  ) {
+    result = "You Win 🎉";
+    userScore++;
+  } else {
+    result = "You Lose 😢";
+    compScore++;
+  }
+
+  localStorage.setItem("userScore", userScore);
+  localStorage.setItem("compScore", compScore);
+
+  document.getElementById("result").innerText =
+    `You: ${userChoice} | Computer: ${compChoice} → ${result}`;
+}
+
+/* Update Score */
+function updateScore() {
+  document.getElementById("userScore").innerText = userScore;
+  document.getElementById("compScore").innerText = compScore;
+}
+
+/* Reset */
+function resetScore() {
+  userScore = 0;
+  compScore = 0;
+  localStorage.clear();
+  updateScore();
+}
+
+/* Initial Load */
+updateScore();
+</script>
+
+</body>
+</html>
+
